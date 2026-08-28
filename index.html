@@ -99,10 +99,12 @@ body{
   text-align:left;
   cursor:pointer;
   font-size:14px;
+  transition:.2s;
 }
 
 .suggestion:hover{
   background:#eaf4fb;
+  border-color:#1769aa;
 }
 
 .messages{
@@ -176,6 +178,17 @@ body{
   margin-top:8px;
 }
 
+.match{
+  display:inline-block;
+  margin-top:10px;
+  padding:5px 9px;
+  background:#eaf4fb;
+  color:#1769aa;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:bold;
+}
+
 .directions{
   display:inline-block;
   margin-top:12px;
@@ -185,6 +198,10 @@ body{
   color:white;
   text-decoration:none;
   font-size:13px;
+}
+
+.directions:hover{
+  background:#125487;
 }
 
 .composer{
@@ -223,11 +240,43 @@ textarea{
   font-size:18px;
 }
 
+.send:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+
 .hint{
   text-align:center;
   color:#98a2b3;
   font-size:11px;
   margin-top:8px;
+}
+
+.loading{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#667085;
+  animation:pulse 1.2s infinite;
+}
+
+.dot:nth-child(2){
+  animation-delay:.2s;
+}
+
+.dot:nth-child(3){
+  animation-delay:.4s;
+}
+
+@keyframes pulse{
+  0%,100%{opacity:.3}
+  50%{opacity:1}
 }
 
 @media(max-width:620px){
@@ -264,113 +313,125 @@ textarea{
 
 <div class="agent">
 
-<div class="header">
+  <div class="header">
 
-<div class="logo">♿</div>
+    <div class="logo">♿</div>
 
-<div>
-<h1>City4All AI Assistant</h1>
-<p>Βρες προσβάσιμα σημεία στην πόλη σου</p>
-</div>
+    <div>
+      <h1>City4All AI Assistant</h1>
+      <p>Βρες προσβάσιμα σημεία στην πόλη σου</p>
+    </div>
 
-<div class="online">● Online</div>
+    <div class="online">● Online</div>
 
-</div>
-
-
-<div class="chat">
-
-<div class="welcome" id="welcome">
-
-<h2>Πώς μπορώ να σε βοηθήσω;</h2>
-
-<p>
-Ρώτησέ με για προσβάσιμα καταστήματα,
-υπηρεσίες και σημεία που έχουν καταγραφεί
-στο City4All.
-</p>
-
-<div class="suggestions">
-
-<button class="suggestion">
-💊 Βρες μου ένα προσβάσιμο φαρμακείο
-</button>
-
-<button class="suggestion">
-☕ Βρες καφετέρια στην Καλλιθέα
-</button>
-
-<button class="suggestion">
-♿ Βρες σημεία με ράμπα
-</button>
-
-<button class="suggestion">
-🚪 Βρες είσοδο χωρίς σκαλοπάτια
-</button>
-
-</div>
-
-</div>
-
-<div class="messages" id="messages"></div>
-
-</div>
+  </div>
 
 
-<div class="composer">
+  <div class="chat">
 
-<div class="input-box">
+    <div class="welcome" id="welcome">
 
-<textarea
-id="input"
-rows="1"
-placeholder="Γράψε τι ψάχνεις..."
-></textarea>
+      <h2>Πώς μπορώ να σε βοηθήσω;</h2>
 
-<button class="send" id="send">➤</button>
+      <p>
+        Ρώτησέ με για προσβάσιμα καταστήματα,
+        υπηρεσίες και σημεία που έχουν καταγραφεί
+        στο City4All.
+      </p>
 
-</div>
+      <div class="suggestions">
 
-<div class="hint">
-City4All • Accessibility Assistant
-</div>
+        <button class="suggestion">
+          💊 Βρες μου ένα προσβάσιμο φαρμακείο
+        </button>
 
-</div>
+        <button class="suggestion">
+          ☕ Βρες καφετέρια στην Καλλιθέα
+        </button>
+
+        <button class="suggestion">
+          ♿ Βρες σημεία με ράμπα
+        </button>
+
+        <button class="suggestion">
+          🚪 Βρες είσοδο χωρίς σκαλοπάτια
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+  </div>
+
+
+  <div class="composer">
+
+    <div class="input-box">
+
+      <textarea
+        id="input"
+        rows="1"
+        placeholder="Γράψε τι ψάχνεις..."
+      ></textarea>
+
+      <button class="send" id="send">➤</button>
+
+    </div>
+
+    <div class="hint">
+      City4All • Accessibility Assistant
+    </div>
+
+  </div>
 
 </div>
 
 
 <script>
 
-const API =
-"https://city4all-ai.ilias-pap-net.workers.dev/";
+/* =====================================================
+   CITY4ALL AI WORKER
+   ===================================================== */
 
+const API =
+  "https://city4all-ai.ilias-pap-net.workers.dev/";
+
+
+/* =====================================================
+   ELEMENTS
+   ===================================================== */
 
 const input =
-document.getElementById("input");
+  document.getElementById("input");
 
 const send =
-document.getElementById("send");
+  document.getElementById("send");
 
 const messages =
-document.getElementById("messages");
+  document.getElementById("messages");
 
 const welcome =
-document.getElementById("welcome");
+  document.getElementById("welcome");
 
+
+/* =====================================================
+   ADD MESSAGE
+   ===================================================== */
 
 function addMessage(text,type){
 
   welcome.style.display="none";
 
   const message =
-  document.createElement("div");
+    document.createElement("div");
 
   message.className =
-  "message "+type;
+    "message " + type;
 
   const bubble =
-  document.createElement("div");
+    document.createElement("div");
 
   bubble.className="bubble";
 
@@ -380,23 +441,74 @@ function addMessage(text,type){
 
   messages.appendChild(message);
 
+  scrollToBottom();
+
+  return bubble;
 }
 
 
-function addResults(features){
+/* =====================================================
+   LOADING MESSAGE
+   ===================================================== */
+
+function addLoading(){
+
+  welcome.style.display="none";
 
   const message =
-  document.createElement("div");
+    document.createElement("div");
 
-  message.className="message assistant";
+  message.className =
+    "message assistant";
+
+  const bubble =
+    document.createElement("div");
+
+  bubble.className="bubble";
+
+  bubble.innerHTML = `
+    <div class="loading">
+      <span>🔎</span>
+      <span>Ψάχνω στα δεδομένα του City4All</span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  `;
+
+  message.appendChild(bubble);
+
+  messages.appendChild(message);
+
+  scrollToBottom();
+
+  return bubble;
+}
+
+
+/* =====================================================
+   SHOW RESULTS
+   ===================================================== */
+
+function addResults(features){
+
+  if(!Array.isArray(features) || !features.length){
+    return;
+  }
+
+  const message =
+    document.createElement("div");
+
+  message.className =
+    "message assistant";
 
   const container =
-  document.createElement("div");
+    document.createElement("div");
 
   container.className="bubble";
 
   const results =
-  document.createElement("div");
+    document.createElement("div");
 
   results.className="results";
 
@@ -404,44 +516,86 @@ function addResults(features){
   features.forEach(feature=>{
 
     const p =
-    feature.properties || {};
+      feature.properties || {};
 
     const geometry =
-    feature.geometry || {};
+      feature.geometry || {};
+
+
+    /* NAME */
 
     const name =
-    p.field_2 || "Χωρίς ονομασία";
+      p.field_2 ||
+      "Χωρίς ονομασία";
+
+
+    /* TYPE */
 
     const type =
-    p.field_3 || "Σημείο";
+      p.field_3 ||
+      "Σημείο";
+
+
+    /* ACCESSIBILITY */
 
     const accessibility =
-    p.field_4 || "Δεν υπάρχουν καταγεγραμμένες πληροφορίες";
+      p.field_4 ||
+      "Δεν υπάρχουν καταγεγραμμένες πληροφορίες";
+
+
+    /* COMMENTS */
 
     const comments =
-    p.field_8 || "";
+      p.field_8 ||
+      "";
+
+
+    /* AREA */
 
     const area =
-    p.field_9 || p.dimos || "";
+      p.field_9 ||
+      p.dimos ||
+      "";
 
-    const lon =
-    geometry.coordinates
-      ? geometry.coordinates[0]
-      : null;
 
-    const lat =
-    geometry.coordinates
-      ? geometry.coordinates[1]
-      : null;
+    /* MATCH SCORE */
 
+    const matchScore =
+      typeof p._matchScore === "number"
+        ? p._matchScore
+        : null;
+
+
+    /* COORDINATES */
+
+    let lon=null;
+    let lat=null;
+
+
+    if(
+      geometry &&
+      Array.isArray(geometry.coordinates)
+    ){
+
+      lon =
+        geometry.coordinates[0];
+
+      lat =
+        geometry.coordinates[1];
+
+    }
+
+
+    /* CARD */
 
     const card =
-    document.createElement("div");
+      document.createElement("div");
 
     card.className="result";
 
 
-    card.innerHTML = `
+    let html = `
+
       <div class="result-title">
         ${escapeHTML(name)}
       </div>
@@ -454,33 +608,83 @@ function addResults(features){
         ♿ ${escapeHTML(accessibility)}
       </div>
 
-      ${
-        comments
-        ? `<div class="location">
-             💬 ${escapeHTML(comments)}
-           </div>`
-        : ""
-      }
-
-      ${
-        area
-        ? `<div class="location">
-             📍 ${escapeHTML(area)}
-           </div>`
-        : ""
-      }
-
-      ${
-        lat !== null && lon !== null
-        ? `<a
-             class="directions"
-             target="_blank"
-             href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}">
-             🗺️ Directions
-           </a>`
-        : ""
-      }
     `;
+
+
+    /* COMMENTS */
+
+    if(comments){
+
+      html += `
+
+        <div class="location">
+          💬 ${escapeHTML(comments)}
+        </div>
+
+      `;
+
+    }
+
+
+    /* AREA */
+
+    if(area){
+
+      html += `
+
+        <div class="location">
+          📍 ${escapeHTML(area)}
+        </div>
+
+      `;
+
+    }
+
+
+    /* MATCH */
+
+    if(matchScore !== null){
+
+      html += `
+
+        <div class="match">
+          ⭐ Ταίριασμα: ${matchScore}%
+        </div>
+
+      `;
+
+    }
+
+
+    /* DIRECTIONS */
+
+    if(
+      lat !== null &&
+      lon !== null &&
+      !isNaN(lat) &&
+      !isNaN(lon)
+    ){
+
+      html += `
+
+        <br>
+
+        <a
+          class="directions"
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lat + "," + lon)}">
+
+          🗺️ Οδηγίες
+
+        </a>
+
+      `;
+
+    }
+
+
+    card.innerHTML=html;
 
     results.appendChild(card);
 
@@ -493,12 +697,18 @@ function addResults(features){
 
   messages.appendChild(message);
 
+  scrollToBottom();
+
 }
 
 
+/* =====================================================
+   ESCAPE HTML
+   ===================================================== */
+
 function escapeHTML(value){
 
-  return String(value)
+  return String(value ?? "")
     .replace(/&/g,"&amp;")
     .replace(/</g,"&lt;")
     .replace(/>/g,"&gt;")
@@ -508,214 +718,228 @@ function escapeHTML(value){
 }
 
 
-function detectSearch(text){
-
-  const lower =
-  text.toLowerCase();
-
-  let where=[];
-
-
-  if(
-    lower.includes("καφε") ||
-    lower.includes("καφέ")
-  ){
-
-    where.push(
-      "field_3 = 'Καφετέρια/Εστιατόριο'"
-    );
-
-  }
-
-
-  if(
-    lower.includes("φαρμακ")
-  ){
-
-    where.push(
-      "field_3 = 'Φαρμακείο'"
-    );
-
-  }
-
-
-  if(
-    lower.includes("σουπερ") ||
-    lower.includes("σούπερ")
-  ){
-
-    where.push(
-      "field_3 = 'Σούπερ Μάρκετ/Παντοπωλείο'"
-    );
-
-  }
-
-
-  if(
-    lower.includes("καλλιθε")
-  ){
-
-    where.push(
-      "(field_9 LIKE '%Kallith%' OR dimos LIKE '%Kallith%')"
-    );
-
-  }
-
-
-  if(
-    lower.includes("ραμπ") ||
-    lower.includes("ράμπ")
-  ){
-
-    where.push(
-      "field_4 LIKE '%Ράμπα%'"
-    );
-
-  }
-
-
-  if(
-    lower.includes("σκαλοπα") ||
-    lower.includes("σκαλοπά")
-  ){
-
-    where.push(
-      "field_4 LIKE '%Είσοδος_χωρίς_σκαλοπάτια%'"
-    );
-
-  }
-
-
-  return where.length
-    ? where.join(" AND ")
-    : "1=1";
-
-}
-
+/* =====================================================
+   SEARCH CITY4ALL
+   ===================================================== */
 
 async function searchCity4All(text){
 
   const response =
-  await fetch(
-    API,
-    {
-      method:"POST",
+    await fetch(
+      API,
+      {
+        method:"POST",
 
-      headers:{
-        "Content-Type":"application/json"
-      },
+        headers:{
+          "Content-Type":
+            "application/json"
+        },
 
-      body:JSON.stringify({
-        message:text
-      })
-    }
+        body:JSON.stringify({
+          message:text
+        })
+      }
+    );
+
+
+  let data={};
+
+
+  try{
+
+    data =
+      await response.json();
+
+  }catch{
+
+    throw new Error(
+      "Ο City4All AI Agent επέστρεψε μη έγκυρη απάντηση."
+    );
+
+  }
+
+
+  console.log(
+    "CITY4ALL RESPONSE:",
+    data
   );
 
 
   if(!response.ok){
 
+    console.error(
+      "CITY4ALL ERROR:",
+      response.status,
+      data
+    );
+
     throw new Error(
+      data.details ||
+      data.error ||
       "Ο City4All AI Agent δεν απάντησε."
     );
 
   }
 
 
-  const data =
-  await response.json();
-
-
   if(data.error){
 
     throw new Error(
+      data.details ||
       data.error
     );
 
   }
 
 
-  return data.features || [];
+  return data;
 
 }
+
+
+/* =====================================================
+   SEND MESSAGE
+   ===================================================== */
 
 async function sendMessage(){
 
   const text =
-  input.value.trim();
+    input.value.trim();
 
-  if(!text) return;
 
+  if(!text){
+    return;
+  }
+
+
+  /* DISABLE */
+
+  send.disabled=true;
+
+  input.disabled=true;
+
+
+  /* USER MESSAGE */
 
   addMessage(
     text,
     "user"
   );
 
+
   input.value="";
 
 
-  const loading =
-  "🔎 Ψάχνω στα δεδομένα του City4All...";
+  /* LOADING */
 
-  addMessage(
-    loading,
-    "assistant"
-  );
+  const loading =
+    addLoading();
 
 
   try{
 
+    /* REQUEST */
+
+    const data =
+      await searchCity4All(text);
+
+
+    /* REMOVE LOADING */
+
+    loading.parentElement.remove();
+
+
+    /* FEATURES */
+
     const features =
-    await searchCity4All(text);
+      Array.isArray(data.features)
+        ? data.features
+        : [];
 
 
-    const bubbles =
-    document.querySelectorAll(
-      ".assistant .bubble"
-    );
+    /* MESSAGE FROM WORKER */
 
-    const last =
-    bubbles[bubbles.length-1];
+    if(data.message){
 
-    if(features.length===0){
-
-      last.textContent =
-        "Δεν βρήκα καταχωρίσεις που να ταιριάζουν με την αναζήτησή σου.";
-
-    }else{
-
-      last.textContent =
-        `Βρήκα ${features.length} σημείο${features.length===1?"":"ία"} στο City4All:`;
-
-      addResults(features);
+      addMessage(
+        data.message,
+        "assistant"
+      );
 
     }
 
+
+    /* RESULTS */
+
+    if(features.length){
+
+      addResults(features);
+
+    }else{
+
+      addMessage(
+        "Δεν βρήκα σημεία που να ταιριάζουν με την αναζήτησή σου.",
+        "assistant"
+      );
+
+    }
+
+
   }catch(error){
 
-    console.error(error);
-
-    const bubbles =
-    document.querySelectorAll(
-      ".assistant .bubble"
+    console.error(
+      "City4All frontend error:",
+      error
     );
 
-    const last =
-    bubbles[bubbles.length-1];
 
-    last.textContent =
-      "⚠️ Δεν μπόρεσα να επικοινωνήσω με τα δεδομένα του City4All.";
+    /* REMOVE LOADING */
+
+    if(
+      loading &&
+      loading.parentElement
+    ){
+
+      loading.parentElement.remove();
+
+    }
+
+
+    /* ERROR */
+
+    addMessage(
+      "⚠️ Δεν μπόρεσα να επικοινωνήσω με τον City4All AI Agent.\n\n" +
+      "Δοκίμασε ξανά σε λίγο.",
+      "assistant"
+    );
 
   }
 
+
+  /* ENABLE */
+
+  send.disabled=false;
+
+  input.disabled=false;
+
+  input.focus();
+
 }
 
+
+/* =====================================================
+   SEND BUTTON
+   ===================================================== */
 
 send.addEventListener(
   "click",
   sendMessage
 );
 
+
+/* =====================================================
+   ENTER
+   ===================================================== */
 
 input.addEventListener(
   "keydown",
@@ -736,23 +960,48 @@ input.addEventListener(
 );
 
 
+/* =====================================================
+   SUGGESTIONS
+   ===================================================== */
+
 document
-.querySelectorAll(".suggestion")
-.forEach(button=>{
+  .querySelectorAll(".suggestion")
+  .forEach(button=>{
 
-  button.addEventListener(
-    "click",
-    ()=>{
+    button.addEventListener(
+      "click",
+      ()=>{
 
-      input.value =
-      button.textContent.trim();
+        input.value =
+          button.textContent.trim();
 
-      sendMessage();
+        sendMessage();
 
-    }
-  );
+      }
+    );
 
-});
+  });
+
+
+/* =====================================================
+   AUTO SCROLL
+   ===================================================== */
+
+function scrollToBottom(){
+
+  setTimeout(()=>{
+
+    messages.scrollTop =
+      messages.scrollHeight;
+
+    window.scrollTo(
+      0,
+      document.body.scrollHeight
+    );
+
+  },50);
+
+}
 
 </script>
 
