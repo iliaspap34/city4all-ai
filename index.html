@@ -1,567 +1,653 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>City4All AI</title>
-
-  <style>
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: transparent;
-      font-family: Arial, Helvetica, sans-serif;
-      color: #17202a;
-    }
-
-    .agent {
-      width: 100%;
-      max-width: 900px;
-      margin: 30px auto;
-      background: white;
-      border-radius: 24px;
-      border: 1px solid #e2e8f0;
-      overflow: hidden;
-      box-shadow: 0 15px 40px rgba(0,0,0,.10);
-    }
-
-    /* HEADER */
-
-    .header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 20px 24px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .logo {
-      width: 48px;
-      height: 48px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      background: #1769aa;
-      color: white;
-
-      border-radius: 14px;
-
-      font-size: 24px;
-    }
-
-    .header h1 {
-      margin: 0;
-      font-size: 19px;
-    }
-
-    .header p {
-      margin: 4px 0 0;
-      color: #667085;
-      font-size: 13px;
-    }
-
-    .online {
-      margin-left: auto;
-      font-size: 12px;
-      color: #667085;
-
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .online-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22a06b;
-    }
-
-    /* CHAT */
-
-    .chat {
-      padding: 35px 25px;
-      min-height: 400px;
-    }
-
-    .welcome {
-      text-align: center;
-      max-width: 650px;
-      margin: auto;
-    }
-
-    .welcome h2 {
-      margin: 0 0 12px;
-
-      font-size: clamp(28px, 5vw, 40px);
-
-      letter-spacing: -1px;
-    }
-
-    .welcome p {
-      color: #667085;
-      line-height: 1.6;
-      font-size: 15px;
-    }
-
-    /* SUGGESTIONS */
-
-    .suggestions {
-
-      margin-top: 28px;
-
-      display: grid;
-
-      grid-template-columns: 1fr 1fr;
-
-      gap: 10px;
-
-    }
-
-    .suggestion {
-
-      background: white;
-
-      border: 1px solid #e2e8f0;
-
-      border-radius: 14px;
-
-      padding: 14px;
-
-      text-align: left;
-
-      cursor: pointer;
-
-      font-size: 14px;
-
-      transition: .15s;
-
-    }
-
-    .suggestion:hover {
-
-      background: #eaf4fb;
-
-      border-color: #9fc8e5;
-
-    }
-
-    /* MESSAGES */
-
-    .messages {
-
-      display: flex;
-
-      flex-direction: column;
-
-      gap: 12px;
-
-      margin-top: 25px;
-
-    }
-
-    .message {
-
-      display: flex;
-
-    }
-
-    .message.user {
-
-      justify-content: flex-end;
-
-    }
-
-    .bubble {
-
-      max-width: 75%;
-
-      padding: 12px 15px;
-
-      border-radius: 17px;
-
-      font-size: 14px;
-
-      line-height: 1.5;
-
-      white-space: pre-line;
-
-    }
-
-    .assistant .bubble {
-
-      background: #f1f4f7;
-
-      border-bottom-left-radius: 5px;
-
-    }
-
-    .user .bubble {
-
-      background: #1769aa;
-
-      color: white;
-
-      border-bottom-right-radius: 5px;
-
-    }
-
-    /* INPUT */
-
-    .composer {
-
-      border-top: 1px solid #e2e8f0;
-
-      padding: 15px 20px;
-
-    }
-
-    .input-box {
-
-      display: flex;
-
-      gap: 10px;
-
-      align-items: flex-end;
-
-      border: 1px solid #d0d5dd;
-
-      border-radius: 17px;
-
-      padding: 8px 8px 8px 14px;
-
-    }
-
-    textarea {
-
-      flex: 1;
-
-      border: none;
-
-      outline: none;
-
-      resize: none;
-
-      font-family: inherit;
-
-      font-size: 15px;
-
-      min-height: 25px;
-
-      max-height: 120px;
-
-      background: transparent;
-
-    }
-
-    .send {
-
-      width: 42px;
-
-      height: 42px;
-
-      border: none;
-
-      border-radius: 12px;
-
-      background: #1769aa;
-
-      color: white;
-
-      cursor: pointer;
-
-      font-size: 18px;
-
-    }
-
-    .send:hover {
-
-      background: #0f4f82;
-
-    }
-
-    .hint {
-
-      text-align: center;
-
-      color: #98a2b3;
-
-      font-size: 11px;
-
-      margin-top: 8px;
-
-    }
-
-    /* MOBILE */
-
-    @media(max-width: 620px) {
-
-      .agent {
-
-        margin: 10px 0;
-
-        border-radius: 18px;
-
-      }
-
-      .header {
-
-        padding: 16px;
-
-      }
-
-      .online {
-
-        display: none;
-
-      }
-
-      .chat {
-
-        padding: 25px 15px;
-
-      }
-
-      .suggestions {
-
-        grid-template-columns: 1fr;
-
-      }
-
-      .bubble {
-
-        max-width: 88%;
-
-      }
-
-      .header h1 {
-
-        font-size: 17px;
-
-      }
-
-    }
-
-  </style>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>City4All AI</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:transparent;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#17202a;
+}
+
+.agent{
+  width:100%;
+  max-width:900px;
+  margin:20px auto;
+  background:#fff;
+  border:1px solid #e2e8f0;
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 15px 40px rgba(0,0,0,.10);
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:20px 24px;
+  border-bottom:1px solid #e2e8f0;
+}
+
+.logo{
+  width:48px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#1769aa;
+  color:white;
+  border-radius:14px;
+  font-size:24px;
+}
+
+.header h1{
+  margin:0;
+  font-size:19px;
+}
+
+.header p{
+  margin:4px 0 0;
+  color:#667085;
+  font-size:13px;
+}
+
+.online{
+  margin-left:auto;
+  font-size:12px;
+  color:#667085;
+}
+
+.chat{
+  padding:30px 22px;
+  min-height:420px;
+}
+
+.welcome{
+  text-align:center;
+  max-width:650px;
+  margin:auto;
+}
+
+.welcome h2{
+  margin:0 0 12px;
+  font-size:clamp(27px,5vw,40px);
+}
+
+.welcome p{
+  color:#667085;
+  line-height:1.6;
+}
+
+.suggestions{
+  margin-top:25px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.suggestion{
+  background:white;
+  border:1px solid #e2e8f0;
+  border-radius:14px;
+  padding:14px;
+  text-align:left;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.suggestion:hover{
+  background:#eaf4fb;
+}
+
+.messages{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.message{
+  display:flex;
+}
+
+.message.user{
+  justify-content:flex-end;
+}
+
+.bubble{
+  max-width:82%;
+  padding:13px 15px;
+  border-radius:17px;
+  font-size:14px;
+  line-height:1.5;
+  white-space:pre-line;
+}
+
+.assistant .bubble{
+  background:#f1f4f7;
+  border-bottom-left-radius:5px;
+}
+
+.user .bubble{
+  background:#1769aa;
+  color:white;
+  border-bottom-right-radius:5px;
+}
+
+.results{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:10px;
+}
+
+.result{
+  border:1px solid #e2e8f0;
+  border-radius:16px;
+  padding:15px;
+  background:white;
+}
+
+.result-title{
+  font-weight:700;
+  font-size:16px;
+  margin-bottom:5px;
+}
+
+.result-type{
+  color:#667085;
+  font-size:13px;
+  margin-bottom:9px;
+}
+
+.accessibility{
+  font-size:13px;
+  line-height:1.5;
+}
+
+.location{
+  color:#667085;
+  font-size:12px;
+  margin-top:8px;
+}
+
+.directions{
+  display:inline-block;
+  margin-top:12px;
+  padding:9px 12px;
+  border-radius:10px;
+  background:#1769aa;
+  color:white;
+  text-decoration:none;
+  font-size:13px;
+}
+
+.composer{
+  border-top:1px solid #e2e8f0;
+  padding:15px 20px;
+}
+
+.input-box{
+  display:flex;
+  gap:10px;
+  align-items:flex-end;
+  border:1px solid #d0d5dd;
+  border-radius:17px;
+  padding:8px 8px 8px 14px;
+}
+
+textarea{
+  flex:1;
+  border:none;
+  outline:none;
+  resize:none;
+  font-family:inherit;
+  font-size:15px;
+  min-height:25px;
+  background:transparent;
+}
+
+.send{
+  width:42px;
+  height:42px;
+  border:none;
+  border-radius:12px;
+  background:#1769aa;
+  color:white;
+  cursor:pointer;
+  font-size:18px;
+}
+
+.hint{
+  text-align:center;
+  color:#98a2b3;
+  font-size:11px;
+  margin-top:8px;
+}
+
+@media(max-width:620px){
+
+  .agent{
+    margin:5px 0;
+    border-radius:18px;
+  }
+
+  .header{
+    padding:16px;
+  }
+
+  .online{
+    display:none;
+  }
+
+  .chat{
+    padding:25px 15px;
+  }
+
+  .suggestions{
+    grid-template-columns:1fr;
+  }
+
+  .bubble{
+    max-width:90%;
+  }
+}
+</style>
 </head>
-
 
 <body>
 
-
 <div class="agent">
 
+<div class="header">
 
-  <!-- HEADER -->
+<div class="logo">♿</div>
 
-  <div class="header">
+<div>
+<h1>City4All AI Assistant</h1>
+<p>Βρες προσβάσιμα σημεία στην πόλη σου</p>
+</div>
 
-    <div class="logo">
-      ♿
-    </div>
+<div class="online">● Online</div>
 
-    <div>
+</div>
 
-      <h1>
-        City4All AI Assistant
-      </h1>
 
-      <p>
-        Βρες προσβάσιμα σημεία στην πόλη σου
-      </p>
+<div class="chat">
 
-    </div>
+<div class="welcome" id="welcome">
 
-    <div class="online">
+<h2>Πώς μπορώ να σε βοηθήσω;</h2>
 
-      <span class="online-dot"></span>
+<p>
+Ρώτησέ με για προσβάσιμα καταστήματα,
+υπηρεσίες και σημεία που έχουν καταγραφεί
+στο City4All.
+</p>
 
-      Online
+<div class="suggestions">
 
-    </div>
+<button class="suggestion">
+💊 Βρες μου ένα προσβάσιμο φαρμακείο
+</button>
 
-  </div>
+<button class="suggestion">
+☕ Βρες καφετέρια στην Καλλιθέα
+</button>
 
+<button class="suggestion">
+♿ Βρες σημεία με ράμπα
+</button>
 
-  <!-- CHAT -->
+<button class="suggestion">
+🚪 Βρες είσοδο χωρίς σκαλοπάτια
+</button>
 
-  <div class="chat">
+</div>
 
+</div>
 
-    <div
-      class="welcome"
-      id="welcome"
-    >
+<div class="messages" id="messages"></div>
 
-      <h2>
-        Πώς μπορώ να σε βοηθήσω;
-      </h2>
+</div>
 
-      <p>
 
-        Ρώτησέ με για προσβάσιμα
-        καταστήματα, υπηρεσίες και
-        σημεία που έχουν καταγραφεί
-        στο City4All.
+<div class="composer">
 
-      </p>
+<div class="input-box">
 
+<textarea
+id="input"
+rows="1"
+placeholder="Γράψε τι ψάχνεις..."
+></textarea>
 
-      <div class="suggestions">
+<button class="send" id="send">➤</button>
 
+</div>
 
-        <button class="suggestion">
+<div class="hint">
+City4All • Accessibility Assistant
+</div>
 
-          💊 Βρες μου ένα προσβάσιμο φαρμακείο
-
-        </button>
-
-
-        <button class="suggestion">
-
-          ☕ Βρες καφετέρια με ράμπα
-
-        </button>
-
-
-        <button class="suggestion">
-
-          📍 Τι προσβάσιμα σημεία υπάρχουν κοντά μου;
-
-        </button>
-
-
-        <button class="suggestion">
-
-          ♿ Θέλω είσοδο χωρίς σκαλοπάτια
-
-        </button>
-
-
-      </div>
-
-
-    </div>
-
-
-    <div
-      class="messages"
-      id="messages"
-    ></div>
-
-
-  </div>
-
-
-  <!-- INPUT -->
-
-  <div class="composer">
-
-
-    <div class="input-box">
-
-
-      <textarea
-        id="input"
-        rows="1"
-        placeholder="Γράψε τι ψάχνεις..."
-      ></textarea>
-
-
-      <button
-        class="send"
-        id="send"
-      >
-
-        ➤
-
-      </button>
-
-
-    </div>
-
-
-    <div class="hint">
-
-      City4All AI • Accessibility Assistant
-
-    </div>
-
-
-  </div>
-
+</div>
 
 </div>
 
 
 <script>
 
+const API =
+"https://services4.arcgis.com/D1oWZQPmnyTvHNmk/ArcGIS/rest/services/survey123_d2ca09a7753a4dca8a8a5e3c84c8e862/FeatureServer/0/query";
+
 
 const input =
-  document.getElementById("input");
-
+document.getElementById("input");
 
 const send =
-  document.getElementById("send");
-
+document.getElementById("send");
 
 const messages =
-  document.getElementById("messages");
-
+document.getElementById("messages");
 
 const welcome =
-  document.getElementById("welcome");
+document.getElementById("welcome");
 
 
 function addMessage(text,type){
 
-
   welcome.style.display="none";
 
-
   const message =
-    document.createElement("div");
-
+  document.createElement("div");
 
   message.className =
-    "message "+type;
-
+  "message "+type;
 
   const bubble =
-    document.createElement("div");
+  document.createElement("div");
 
+  bubble.className="bubble";
 
-  bubble.className =
-    "bubble";
-
-
-  bubble.textContent =
-    text;
-
+  bubble.textContent=text;
 
   message.appendChild(bubble);
 
-
   messages.appendChild(message);
-
 
 }
 
 
-function sendMessage(){
+function addResults(features){
 
+  const message =
+  document.createElement("div");
+
+  message.className="message assistant";
+
+  const container =
+  document.createElement("div");
+
+  container.className="bubble";
+
+  const results =
+  document.createElement("div");
+
+  results.className="results";
+
+
+  features.forEach(feature=>{
+
+    const p =
+    feature.properties || {};
+
+    const geometry =
+    feature.geometry || {};
+
+    const name =
+    p.field_2 || "Χωρίς ονομασία";
+
+    const type =
+    p.field_3 || "Σημείο";
+
+    const accessibility =
+    p.field_4 || "Δεν υπάρχουν καταγεγραμμένες πληροφορίες";
+
+    const comments =
+    p.field_8 || "";
+
+    const area =
+    p.field_9 || p.dimos || "";
+
+    const lon =
+    geometry.coordinates
+      ? geometry.coordinates[0]
+      : null;
+
+    const lat =
+    geometry.coordinates
+      ? geometry.coordinates[1]
+      : null;
+
+
+    const card =
+    document.createElement("div");
+
+    card.className="result";
+
+
+    card.innerHTML = `
+      <div class="result-title">
+        ${escapeHTML(name)}
+      </div>
+
+      <div class="result-type">
+        ${escapeHTML(type)}
+      </div>
+
+      <div class="accessibility">
+        ♿ ${escapeHTML(accessibility)}
+      </div>
+
+      ${
+        comments
+        ? `<div class="location">
+             💬 ${escapeHTML(comments)}
+           </div>`
+        : ""
+      }
+
+      ${
+        area
+        ? `<div class="location">
+             📍 ${escapeHTML(area)}
+           </div>`
+        : ""
+      }
+
+      ${
+        lat !== null && lon !== null
+        ? `<a
+             class="directions"
+             target="_blank"
+             href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}">
+             🗺️ Directions
+           </a>`
+        : ""
+      }
+    `;
+
+    results.appendChild(card);
+
+  });
+
+
+  container.appendChild(results);
+
+  message.appendChild(container);
+
+  messages.appendChild(message);
+
+}
+
+
+function escapeHTML(value){
+
+  return String(value)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+
+}
+
+
+function detectSearch(text){
+
+  const lower =
+  text.toLowerCase();
+
+  let where=[];
+
+
+  if(
+    lower.includes("καφε") ||
+    lower.includes("καφέ")
+  ){
+
+    where.push(
+      "field_3 = 'Καφετέρια/Εστιατόριο'"
+    );
+
+  }
+
+
+  if(
+    lower.includes("φαρμακ")
+  ){
+
+    where.push(
+      "field_3 = 'Φαρμακείο'"
+    );
+
+  }
+
+
+  if(
+    lower.includes("σουπερ") ||
+    lower.includes("σούπερ")
+  ){
+
+    where.push(
+      "field_3 = 'Σούπερ Μάρκετ/Παντοπωλείο'"
+    );
+
+  }
+
+
+  if(
+    lower.includes("καλλιθε")
+  ){
+
+    where.push(
+      "(field_9 LIKE '%Kallith%' OR dimos LIKE '%Kallith%')"
+    );
+
+  }
+
+
+  if(
+    lower.includes("ραμπ") ||
+    lower.includes("ράμπ")
+  ){
+
+    where.push(
+      "field_4 LIKE '%Ράμπα%'"
+    );
+
+  }
+
+
+  if(
+    lower.includes("σκαλοπα") ||
+    lower.includes("σκαλοπά")
+  ){
+
+    where.push(
+      "field_4 LIKE '%Είσοδος_χωρίς_σκαλοπάτια%'"
+    );
+
+  }
+
+
+  return where.length
+    ? where.join(" AND ")
+    : "1=1";
+
+}
+
+
+async function searchCity4All(text){
+
+  const where =
+  detectSearch(text);
+
+
+  const params =
+  new URLSearchParams({
+
+    where: where,
+
+    outFields:
+      "field_2,field_3,field_4,field_8,field_9,dimos",
+
+    returnGeometry:
+      "true",
+
+    f:
+      "geojson",
+
+    resultRecordCount:
+      "20"
+
+  });
+
+
+  const response =
+  await fetch(
+    API+"?"+params.toString()
+  );
+
+
+  const data =
+  await response.json();
+
+
+  if(data.error){
+
+    throw new Error(
+      data.error.message ||
+      "ArcGIS error"
+    );
+
+  }
+
+
+  return data.features || [];
+
+}
+
+
+async function sendMessage(){
 
   const text =
-    input.value.trim();
-
+  input.value.trim();
 
   if(!text) return;
 
@@ -571,50 +657,82 @@ function sendMessage(){
     "user"
   );
 
-
   input.value="";
 
 
-  setTimeout(()=>{
+  const loading =
+  "🔎 Ψάχνω στα δεδομένα του City4All...";
+
+  addMessage(
+    loading,
+    "assistant"
+  );
 
 
-    addMessage(
+  try{
 
-      "Έλαβα το αίτημά σου! 🤖\n\n" +
+    const features =
+    await searchCity4All(text);
 
-      "Αυτή τη στιγμή είμαι σε prototype mode. " +
 
-      "Στο επόμενο βήμα θα συνδεθώ με τα " +
-
-      "πραγματικά δεδομένα του City4All " +
-
-      "και θα μπορώ να σου βρω προσβάσιμα σημεία.",
-
-      "assistant"
-
+    const bubbles =
+    document.querySelectorAll(
+      ".assistant .bubble"
     );
 
+    const last =
+    bubbles[bubbles.length-1];
 
-  },400);
+    if(features.length===0){
 
+      last.textContent =
+        "Δεν βρήκα καταχωρίσεις που να ταιριάζουν με την αναζήτησή σου.";
+
+    }else{
+
+      last.textContent =
+        `Βρήκα ${features.length} σημείο${features.length===1?"":"ία"} στο City4All:`;
+
+      addResults(features);
+
+    }
+
+  }catch(error){
+
+    console.error(error);
+
+    const bubbles =
+    document.querySelectorAll(
+      ".assistant .bubble"
+    );
+
+    const last =
+    bubbles[bubbles.length-1];
+
+    last.textContent =
+      "⚠️ Δεν μπόρεσα να επικοινωνήσω με τα δεδομένα του City4All.";
+
+  }
 
 }
 
 
-send.onclick =
-  sendMessage;
+send.addEventListener(
+  "click",
+  sendMessage
+);
 
 
 input.addEventListener(
   "keydown",
-  function(e){
+  event=>{
 
     if(
-      e.key==="Enter" &&
-      !e.shiftKey
+      event.key==="Enter" &&
+      !event.shiftKey
     ){
 
-      e.preventDefault();
+      event.preventDefault();
 
       sendMessage();
 
@@ -625,27 +743,24 @@ input.addEventListener(
 
 
 document
-  .querySelectorAll(".suggestion")
-  .forEach(button=>{
+.querySelectorAll(".suggestion")
+.forEach(button=>{
 
-    button.addEventListener(
-      "click",
-      ()=>{
+  button.addEventListener(
+    "click",
+    ()=>{
 
-        input.value =
-          button.textContent.trim();
+      input.value =
+      button.textContent.trim();
 
-        sendMessage();
+      sendMessage();
 
-      }
-    );
+    }
+  );
 
-  });
-
+});
 
 </script>
 
-
 </body>
-
 </html>
