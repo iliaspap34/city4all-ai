@@ -343,7 +343,7 @@ City4All • Accessibility Assistant
 <script>
 
 const API =
-"https://services4.arcgis.com/D1oWZQPmnyTvHNmk/ArcGIS/rest/services/survey123_d2ca09a7753a4dca8a8a5e3c84c8e862/FeatureServer/0/query";
+"https://city4all-ai.ilias-pap-net.workers.dev/";
 
 
 const input =
@@ -595,34 +595,30 @@ function detectSearch(text){
 
 async function searchCity4All(text){
 
-  const where =
-  detectSearch(text);
-
-
-  const params =
-  new URLSearchParams({
-
-    where: where,
-
-    outFields:
-      "field_2,field_3,field_4,field_8,field_9,dimos",
-
-    returnGeometry:
-      "true",
-
-    f:
-      "geojson",
-
-    resultRecordCount:
-      "20"
-
-  });
-
-
   const response =
   await fetch(
-    API+"?"+params.toString()
+    API,
+    {
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      body:JSON.stringify({
+        message:text
+      })
+    }
   );
+
+
+  if(!response.ok){
+
+    throw new Error(
+      "Ο City4All AI Agent δεν απάντησε."
+    );
+
+  }
 
 
   const data =
@@ -632,8 +628,7 @@ async function searchCity4All(text){
   if(data.error){
 
     throw new Error(
-      data.error.message ||
-      "ArcGIS error"
+      data.error
     );
 
   }
@@ -642,7 +637,6 @@ async function searchCity4All(text){
   return data.features || [];
 
 }
-
 
 async function sendMessage(){
 
